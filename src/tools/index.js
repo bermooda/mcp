@@ -5,6 +5,7 @@ import { requireConfirm, runTool } from '../lib/result.js';
 export { registerInventoryTools } from './inventory.js';
 export { registerMediaTools } from './media.js';
 export { registerPluginTools } from './plugins.js';
+export { registerReportingTools } from './reporting.js';
 export { registerSetupTools } from './setup.js';
 export { registerThemeTools } from './themes.js';
 export { registerWebhookTools } from './webhooks.js';

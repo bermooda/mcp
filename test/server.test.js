@@ -48,6 +48,12 @@ describe('createServer', () => {
       'upload_media',
       'list_inventory_locations',
       'set_inventory_level',
+      'get_overview_kpis',
+      'get_sales_over_time',
+      'get_top_products',
+      'get_sales_by_category',
+      'get_ops_metrics',
+      'get_dashboard_report',
     ];
 
     for (const name of expected) {
@@ -186,5 +192,28 @@ describe('createServer', () => {
     );
     expect(result.isError).toBe(true);
     expect(client.updatePlugins).not.toHaveBeenCalled();
+  });
+
+  it('get_overview_kpis forwards query to client', async () => {
+    const client = {
+      getOverviewKpis: vi.fn(async () => ({
+        overview: { revenueCents: 1000 },
+      })),
+    };
+    const { server } = createServer({
+      config: BASE_CONFIG,
+      client: /** @type {any} */ (client),
+    });
+    const handler = server._registeredTools.get_overview_kpis.handler;
+    const result = await handler(
+      { startDate: '2026-01-01', endDate: '2026-01-31' },
+      {}
+    );
+    expect(client.getOverviewKpis).toHaveBeenCalledWith({
+      startDate: '2026-01-01',
+      endDate: '2026-01-31',
+    });
+    expect(result.isError).toBeFalsy();
+    expect(result.content[0].text).toContain('1000');
   });
 });

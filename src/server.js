@@ -11,6 +11,7 @@ import {
   registerOrderTools,
   registerPluginTools,
   registerProductTools,
+  registerReportingTools,
   registerSettingsTools,
   registerSetupTools,
   registerThemeTools,
@@ -50,6 +51,7 @@ export function createServer(options = {}) {
   registerWebhookTools(server, client);
   registerMediaTools(server, client);
   registerInventoryTools(server, client);
+  registerReportingTools(server, client);
 
   // Optional read-heavy resources for agent context.
   server.registerResource(

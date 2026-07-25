@@ -1,0 +1,98 @@
+import { z } from 'zod';
+
+import { runTool } from '../lib/result.js';
+
+const reportQuerySchema = {
+  startDate: z
+    .string()
+    .optional()
+    .describe('Inclusive start date YYYY-MM-DD (default: 30 days ago)'),
+  endDate: z
+    .string()
+    .optional()
+    .describe('Inclusive end date YYYY-MM-DD (default: today)'),
+  limit: z
+    .number()
+    .int()
+    .positive()
+    .max(100)
+    .optional()
+    .describe('Max rows for ranked lists (default 20, max 100)'),
+  locale: z.string().optional().describe('Locale for category titles'),
+};
+
+/**
+ * @param {import('@modelcontextprotocol/sdk/server/mcp.js').McpServer} server
+ * @param {import('../client.js').AdminClient} client
+ */
+export function registerReportingTools(server, client) {
+  server.registerTool(
+    'get_overview_kpis',
+    {
+      title: 'Get overview KPIs',
+      description:
+        'Sales overview for a date range: revenue, paid orders, AOV, refunds, checkout conversion.',
+      inputSchema: reportQuerySchema,
+    },
+    async (args) => runTool(() => client.getOverviewKpis(args))
+  );
+
+  server.registerTool(
+    'get_sales_over_time',
+    {
+      title: 'Get sales over time',
+      description: 'Daily sales buckets (orders, revenue, tax, discounts) for a date range.',
+      inputSchema: {
+        startDate: reportQuerySchema.startDate,
+        endDate: reportQuerySchema.endDate,
+      },
+    },
+    async (args) => runTool(() => client.getSalesOverTime(args))
+  );
+
+  server.registerTool(
+    'get_top_products',
+    {
+      title: 'Get top products',
+      description: 'Top products by paid revenue in a date range.',
+      inputSchema: reportQuerySchema,
+    },
+    async (args) => runTool(() => client.getTopProducts(args))
+  );
+
+  server.registerTool(
+    'get_sales_by_category',
+    {
+      title: 'Get sales by category',
+      description: 'Paid revenue rolled up by product category for a date range.',
+      inputSchema: reportQuerySchema,
+    },
+    async (args) => runTool(() => client.getSalesByCategory(args))
+  );
+
+  server.registerTool(
+    'get_ops_metrics',
+    {
+      title: 'Get ops metrics',
+      description:
+        'Abandoned checkouts and recent orders (date-ranged) plus current low-stock snapshot.',
+      inputSchema: {
+        startDate: reportQuerySchema.startDate,
+        endDate: reportQuerySchema.endDate,
+        limit: reportQuerySchema.limit,
+      },
+    },
+    async (args) => runTool(() => client.getOpsMetrics(args))
+  );
+
+  server.registerTool(
+    'get_dashboard_report',
+    {
+      title: 'Get dashboard report',
+      description:
+        'Full analytics payload: overview, sales over time, top products, sales by category, and ops metrics.',
+      inputSchema: reportQuerySchema,
+    },
+    async (args) => runTool(() => client.getDashboardReport(args))
+  );
+}
