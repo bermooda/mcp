@@ -3,14 +3,16 @@ import { describe, expect, it, vi } from 'vitest';
 import { AdminClient } from '../src/client.js';
 import { createServer } from '../src/server.js';
 
+const BASE_CONFIG = {
+  baseUrl: 'http://localhost:5173',
+  apiKey: 'berm_test',
+};
+
 describe('createServer', () => {
-  it('registers Phase B tools and resources', () => {
-    const client = new AdminClient(
-      { baseUrl: 'http://localhost:5173', apiKey: 'berm_test' },
-      { fetch: vi.fn() }
-    );
+  it('registers Phase B–D tools and resources', () => {
+    const client = new AdminClient(BASE_CONFIG, { fetch: vi.fn() });
     const { server } = createServer({
-      config: { baseUrl: 'http://localhost:5173', apiKey: 'berm_test' },
+      config: BASE_CONFIG,
       client,
     });
 
@@ -33,6 +35,19 @@ describe('createServer', () => {
       'get_order',
       'update_order_status',
       'import_products_csv',
+      'setup_shop',
+      'list_themes',
+      'activate_theme',
+      'list_plugins',
+      'update_plugins',
+      'list_webhook_subscriptions',
+      'get_webhook_subscription',
+      'create_webhook_subscription',
+      'update_webhook_subscription',
+      'delete_webhook_subscription',
+      'upload_media',
+      'list_inventory_locations',
+      'set_inventory_level',
     ];
 
     for (const name of expected) {
@@ -52,7 +67,7 @@ describe('createServer', () => {
       })),
     };
     const { server } = createServer({
-      config: { baseUrl: 'http://localhost:5173', apiKey: 'berm_test' },
+      config: BASE_CONFIG,
       client: /** @type {any} */ (client),
     });
 
@@ -78,7 +93,7 @@ describe('createServer', () => {
   it('delete_product refuses without confirm', async () => {
     const client = { deleteProduct: vi.fn() };
     const { server } = createServer({
-      config: { baseUrl: 'http://localhost:5173', apiKey: 'berm_test' },
+      config: BASE_CONFIG,
       client: /** @type {any} */ (client),
     });
     const handler = server._registeredTools.delete_product.handler;
@@ -90,7 +105,7 @@ describe('createServer', () => {
   it('import_products_csv dryRun skips API', async () => {
     const client = { importCsv: vi.fn() };
     const { server } = createServer({
-      config: { baseUrl: 'http://localhost:5173', apiKey: 'berm_test' },
+      config: BASE_CONFIG,
       client: /** @type {any} */ (client),
     });
     const handler = server._registeredTools.import_products_csv.handler;
@@ -100,5 +115,81 @@ describe('createServer', () => {
     );
     expect(client.importCsv).not.toHaveBeenCalled();
     expect(result.content[0].text).toContain('"dryRun": true');
+  });
+
+  it('setup_shop dryRun skips API', async () => {
+    const client = {
+      updateSettings: vi.fn(),
+      createCategory: vi.fn(),
+      createProduct: vi.fn(),
+      importCsv: vi.fn(),
+      updateThemes: vi.fn(),
+    };
+    const { server } = createServer({
+      config: BASE_CONFIG,
+      client: /** @type {any} */ (client),
+    });
+    const handler = server._registeredTools.setup_shop.handler;
+    const result = await handler(
+      {
+        general: { shopName: 'Acme' },
+        categories: [{ title: 'Shirts' }],
+        dryRun: true,
+      },
+      {}
+    );
+    expect(client.updateSettings).not.toHaveBeenCalled();
+    expect(client.createCategory).not.toHaveBeenCalled();
+    expect(result.content[0].text).toContain('"dryRun": true');
+    expect(result.content[0].text).toContain('shopName');
+  });
+
+  it('setup_shop requires confirm when not dryRun', async () => {
+    const client = {
+      updateSettings: vi.fn(),
+      createCategory: vi.fn(),
+      createProduct: vi.fn(),
+      importCsv: vi.fn(),
+      updateThemes: vi.fn(),
+    };
+    const { server } = createServer({
+      config: BASE_CONFIG,
+      client: /** @type {any} */ (client),
+    });
+    const handler = server._registeredTools.setup_shop.handler;
+    const result = await handler(
+      { general: { shopName: 'Acme' } },
+      {}
+    );
+    expect(result.isError).toBe(true);
+    expect(client.updateSettings).not.toHaveBeenCalled();
+  });
+
+  it('delete_webhook_subscription refuses without confirm', async () => {
+    const client = { deleteWebhookSubscription: vi.fn() };
+    const { server } = createServer({
+      config: BASE_CONFIG,
+      client: /** @type {any} */ (client),
+    });
+    const handler =
+      server._registeredTools.delete_webhook_subscription.handler;
+    const result = await handler({ id: 'wh_1' }, {});
+    expect(result.isError).toBe(true);
+    expect(client.deleteWebhookSubscription).not.toHaveBeenCalled();
+  });
+
+  it('update_plugins requires confirm when disabling', async () => {
+    const client = { updatePlugins: vi.fn() };
+    const { server } = createServer({
+      config: BASE_CONFIG,
+      client: /** @type {any} */ (client),
+    });
+    const handler = server._registeredTools.update_plugins.handler;
+    const result = await handler(
+      { pluginId: '@bermooda/sample', enabled: false },
+      {}
+    );
+    expect(result.isError).toBe(true);
+    expect(client.updatePlugins).not.toHaveBeenCalled();
   });
 });

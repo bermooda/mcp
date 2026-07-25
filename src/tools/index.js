@@ -2,6 +2,13 @@ import { z } from 'zod';
 
 import { requireConfirm, runTool } from '../lib/result.js';
 
+export { registerInventoryTools } from './inventory.js';
+export { registerMediaTools } from './media.js';
+export { registerPluginTools } from './plugins.js';
+export { registerSetupTools } from './setup.js';
+export { registerThemeTools } from './themes.js';
+export { registerWebhookTools } from './webhooks.js';
+
 /**
  * @param {import('@modelcontextprotocol/sdk/server/mcp.js').McpServer} server
  * @param {import('../client.js').AdminClient} client

@@ -107,6 +107,72 @@ describe('AdminClient', () => {
     expect(calls[1].body).toBe(JSON.stringify({ status: 'confirmed' }));
     expect(calls[2].method).toBe('POST');
   });
+
+  it('calls themes, plugins, webhooks, media, and inventory endpoints', async () => {
+    const calls = [];
+    const fetchFn = vi.fn(async (url, init) => {
+      calls.push({
+        url: String(url),
+        method: init.method ?? 'GET',
+        body: init.body,
+        headers: init.headers,
+      });
+      return {
+        ok: true,
+        status: 200,
+        text: async () => JSON.stringify({ ok: true }),
+      };
+    });
+    const client = new AdminClient(
+      { baseUrl: 'http://localhost:5173/', apiKey: 'berm_test' },
+      { fetch: fetchFn }
+    );
+
+    await client.listThemes();
+    await client.updateThemes({ themeId: '@bermooda/theme-default' });
+    await client.listPlugins();
+    await client.updatePlugins({
+      pluginId: '@bermooda/sample',
+      enabled: true,
+    });
+    await client.listWebhookSubscriptions({ page: 1 });
+    await client.createWebhookSubscription({
+      url: 'https://example.com/hook',
+      events: ['order.created'],
+    });
+    await client.deleteWebhookSubscription('wh_1');
+    await client.uploadMedia({
+      base64: Buffer.from('hello').toString('base64'),
+      filename: 'hello.txt',
+      mimeType: 'text/plain',
+    });
+    await client.listInventoryLocations();
+    await client.setInventoryLevel({
+      variantId: 'var_1',
+      locationId: 'loc_1',
+      quantity: 5,
+    });
+
+    expect(calls[0].url).toContain('/themes');
+    expect(calls[1].method).toBe('PATCH');
+    expect(calls[2].url).toContain('/plugins');
+    expect(calls[5].url).toContain('/webhook-subscriptions');
+    expect(calls[5].method).toBe('POST');
+    expect(calls[6].method).toBe('DELETE');
+    expect(calls[7].url).toContain('/media');
+    expect(calls[7].method).toBe('POST');
+    expect(calls[7].headers['Content-Type']).toBeUndefined();
+    expect(calls[8].url).toContain('/inventory/locations');
+    expect(calls[9].url).toContain('/inventory/levels');
+    expect(calls[9].method).toBe('PUT');
+    expect(calls[9].body).toBe(
+      JSON.stringify({
+        variantId: 'var_1',
+        locationId: 'loc_1',
+        quantity: 5,
+      })
+    );
+  });
 });
 
 describe('result helpers', () => {
