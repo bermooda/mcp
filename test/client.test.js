@@ -1,0 +1,124 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import { AdminApiError, AdminClient } from '../src/client.js';
+import { loadConfig } from '../src/config.js';
+import { fail, requireConfirm } from '../src/lib/result.js';
+
+describe('loadConfig', () => {
+  it('requires URL and key', () => {
+    expect(() => loadConfig({})).toThrow(/BERMOODA_URL/);
+    expect(() =>
+      loadConfig({ BERMOODA_URL: 'http://localhost:5173' })
+    ).toThrow(/BERMOODA_API_KEY/);
+  });
+
+  it('rejects non-berm_ keys and bad URLs', () => {
+    expect(() =>
+      loadConfig({
+        BERMOODA_URL: 'http://localhost:5173',
+        BERMOODA_API_KEY: 'sk_test',
+      })
+    ).toThrow(/berm_/);
+    expect(() =>
+      loadConfig({
+        BERMOODA_URL: 'not-a-url',
+        BERMOODA_API_KEY: 'berm_abc',
+      })
+    ).toThrow(/absolute http/);
+  });
+
+  it('normalizes origin', () => {
+    const cfg = loadConfig({
+      BERMOODA_URL: 'https://shop.example.com/admin',
+      BERMOODA_API_KEY: 'berm_secret',
+    });
+    expect(cfg.baseUrl).toBe('https://shop.example.com');
+    expect(cfg.apiKey).toBe('berm_secret');
+  });
+});
+
+describe('AdminClient', () => {
+  it('sends bearer auth and parses JSON', async () => {
+    const fetchFn = vi.fn(async (url, init) => {
+      expect(String(url)).toBe(
+        'http://localhost:5173/api/admin/v1/products?page=1&limit=10'
+      );
+      expect(init.headers.Authorization).toBe('Bearer berm_test');
+      return {
+        ok: true,
+        status: 200,
+        text: async () =>
+          JSON.stringify({ products: [], total: 0, page: 1, limit: 10 }),
+      };
+    });
+
+    const client = new AdminClient(
+      { baseUrl: 'http://localhost:5173', apiKey: 'berm_test' },
+      { fetch: fetchFn }
+    );
+    const data = await client.listProducts({ page: 1, limit: 10 });
+    expect(data.total).toBe(0);
+    expect(fetchFn).toHaveBeenCalledOnce();
+  });
+
+  it('throws AdminApiError on failure', async () => {
+    const client = new AdminClient(
+      { baseUrl: 'http://localhost:5173', apiKey: 'berm_test' },
+      {
+        fetch: async () => ({
+          ok: false,
+          status: 401,
+          text: async () => JSON.stringify({ error: 'Unauthorized' }),
+        }),
+      }
+    );
+
+    await expect(client.getSettings()).rejects.toMatchObject({
+      name: 'AdminApiError',
+      status: 401,
+      message: 'Unauthorized',
+    });
+  });
+
+  it('PATCHes settings and order status', async () => {
+    const calls = [];
+    const fetchFn = vi.fn(async (url, init) => {
+      calls.push({ url: String(url), method: init.method, body: init.body });
+      return {
+        ok: true,
+        status: 200,
+        text: async () => JSON.stringify({ ok: true }),
+      };
+    });
+    const client = new AdminClient(
+      { baseUrl: 'http://localhost:5173/', apiKey: 'berm_test' },
+      { fetch: fetchFn }
+    );
+
+    await client.updateSettings({ general: { shopName: 'Acme' } });
+    await client.updateOrderStatus('ord_1', 'confirmed');
+    await client.importCsv({ type: 'products', csv: 'title\nHat' });
+
+    expect(calls[0]).toMatchObject({
+      method: 'PATCH',
+      body: JSON.stringify({ general: { shopName: 'Acme' } }),
+    });
+    expect(calls[1].url).toContain('/orders/ord_1');
+    expect(calls[1].body).toBe(JSON.stringify({ status: 'confirmed' }));
+    expect(calls[2].method).toBe('POST');
+  });
+});
+
+describe('result helpers', () => {
+  it('requireConfirm gates destructive ops', () => {
+    expect(() => requireConfirm(undefined, 'delete')).toThrow(/confirm=true/);
+    expect(() => requireConfirm(false, 'delete')).toThrow(/confirm=true/);
+    expect(() => requireConfirm(true, 'delete')).not.toThrow();
+  });
+
+  it('fail formats AdminApiError', () => {
+    const result = fail(new AdminApiError(404, 'missing', { error: 'missing' }));
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toContain('"status": 404');
+  });
+});
