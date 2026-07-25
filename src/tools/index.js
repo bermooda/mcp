@@ -169,10 +169,7 @@ export function registerProductTools(server, client) {
       description: 'Permanently delete a product. Requires confirm=true.',
       inputSchema: {
         id: z.string(),
-        confirm: z
-          .boolean()
-          .describe('Must be true to delete')
-          .optional(),
+        confirm: z.boolean().describe('Must be true to delete').optional(),
       },
     },
     async ({ id, confirm }) =>
@@ -204,21 +201,22 @@ export function registerCategoryTools(server, client) {
     'get_category',
     {
       title: 'Get category',
-      description: 'Get a category by id (with children/products when available).',
+      description:
+        'Get a category by id (with children/products when available).',
       inputSchema: {
         id: z.string(),
         locale: z.string().optional(),
       },
     },
-    async ({ id, locale }) =>
-      runTool(() => client.getCategory(id, { locale }))
+    async ({ id, locale }) => runTool(() => client.getCategory(id, { locale }))
   );
 
   server.registerTool(
     'create_category',
     {
       title: 'Create category',
-      description: 'Create a category. title (or name), optional slug/parentId/position/locale.',
+      description:
+        'Create a category. title (or name), optional slug/parentId/position/locale.',
       inputSchema: {
         title: z.string().optional(),
         name: z.string().optional().describe('Alias for title'),
@@ -246,8 +244,7 @@ export function registerCategoryTools(server, client) {
         position: z.number().int().optional(),
       },
     },
-    async ({ id, ...body }) =>
-      runTool(() => client.updateCategory(id, body))
+    async ({ id, ...body }) => runTool(() => client.updateCategory(id, body))
   );
 
   server.registerTool(
