@@ -190,7 +190,10 @@ describe('AdminClient', () => {
       { fetch: fetchFn }
     );
 
-    await client.getOverviewKpis({ startDate: '2026-01-01', endDate: '2026-01-31' });
+    await client.getOverviewKpis({
+      startDate: '2026-01-01',
+      endDate: '2026-01-31',
+    });
     await client.getSalesOverTime({ startDate: '2026-01-01' });
     await client.getTopProducts({ limit: 5 });
     await client.getSalesByCategory({ locale: 'en' });

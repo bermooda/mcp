@@ -41,7 +41,8 @@ export function registerReportingTools(server, client) {
     'get_sales_over_time',
     {
       title: 'Get sales over time',
-      description: 'Daily sales buckets (orders, revenue, tax, discounts) for a date range.',
+      description:
+        'Daily sales buckets (orders, revenue, tax, discounts) for a date range.',
       inputSchema: {
         startDate: reportQuerySchema.startDate,
         endDate: reportQuerySchema.endDate,
@@ -64,7 +65,8 @@ export function registerReportingTools(server, client) {
     'get_sales_by_category',
     {
       title: 'Get sales by category',
-      description: 'Paid revenue rolled up by product category for a date range.',
+      description:
+        'Paid revenue rolled up by product category for a date range.',
       inputSchema: reportQuerySchema,
     },
     async (args) => runTool(() => client.getSalesByCategory(args))
