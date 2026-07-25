@@ -399,4 +399,36 @@ export class AdminClient {
       body: { variantId, locationId, quantity },
     });
   }
+
+  // --- Reports ---------------------------------------------------------
+
+  /** @param {Record<string, string | number | boolean | undefined>} [query] */
+  async getOverviewKpis(query = {}) {
+    return this.request('/api/admin/v1/reports/overview', { query });
+  }
+
+  /** @param {Record<string, string | number | boolean | undefined>} [query] */
+  async getSalesOverTime(query = {}) {
+    return this.request('/api/admin/v1/reports/sales-over-time', { query });
+  }
+
+  /** @param {Record<string, string | number | boolean | undefined>} [query] */
+  async getTopProducts(query = {}) {
+    return this.request('/api/admin/v1/reports/sales-by-product', { query });
+  }
+
+  /** @param {Record<string, string | number | boolean | undefined>} [query] */
+  async getSalesByCategory(query = {}) {
+    return this.request('/api/admin/v1/reports/sales-by-category', { query });
+  }
+
+  /** @param {Record<string, string | number | boolean | undefined>} [query] */
+  async getOpsMetrics(query = {}) {
+    return this.request('/api/admin/v1/reports/ops', { query });
+  }
+
+  /** @param {Record<string, string | number | boolean | undefined>} [query] */
+  async getDashboardReport(query = {}) {
+    return this.request('/api/admin/v1/reports/dashboard', { query });
+  }
 }

@@ -173,6 +173,44 @@ describe('AdminClient', () => {
       })
     );
   });
+
+  it('getDashboardReport and slice methods hit report routes', async () => {
+    const fetchFn = vi.fn(async (url) => {
+      const href = String(url);
+      expect(href).toContain('/api/admin/v1/reports/');
+      return {
+        ok: true,
+        status: 200,
+        text: async () => JSON.stringify({ ok: true, href }),
+      };
+    });
+
+    const client = new AdminClient(
+      { baseUrl: 'http://localhost:5173', apiKey: 'berm_test' },
+      { fetch: fetchFn }
+    );
+
+    await client.getOverviewKpis({ startDate: '2026-01-01', endDate: '2026-01-31' });
+    await client.getSalesOverTime({ startDate: '2026-01-01' });
+    await client.getTopProducts({ limit: 5 });
+    await client.getSalesByCategory({ locale: 'en' });
+    await client.getOpsMetrics({ limit: 10 });
+    await client.getDashboardReport({
+      startDate: '2026-01-01',
+      endDate: '2026-01-31',
+      limit: 20,
+    });
+
+    const urls = fetchFn.mock.calls.map(([u]) => String(u));
+    expect(urls[0]).toContain('/reports/overview?');
+    expect(urls[0]).toContain('startDate=2026-01-01');
+    expect(urls[1]).toContain('/reports/sales-over-time?');
+    expect(urls[2]).toContain('/reports/sales-by-product?');
+    expect(urls[2]).toContain('limit=5');
+    expect(urls[3]).toContain('/reports/sales-by-category?');
+    expect(urls[4]).toContain('/reports/ops?');
+    expect(urls[5]).toContain('/reports/dashboard?');
+  });
 });
 
 describe('result helpers', () => {
