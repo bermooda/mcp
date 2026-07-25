@@ -7,9 +7,9 @@ import { fail, requireConfirm } from '../src/lib/result.js';
 describe('loadConfig', () => {
   it('requires URL and key', () => {
     expect(() => loadConfig({})).toThrow(/BERMOODA_URL/);
-    expect(() =>
-      loadConfig({ BERMOODA_URL: 'http://localhost:5173' })
-    ).toThrow(/BERMOODA_API_KEY/);
+    expect(() => loadConfig({ BERMOODA_URL: 'http://localhost:5173' })).toThrow(
+      /BERMOODA_API_KEY/
+    );
   });
 
   it('rejects non-berm_ keys and bad URLs', () => {
@@ -183,7 +183,9 @@ describe('result helpers', () => {
   });
 
   it('fail formats AdminApiError', () => {
-    const result = fail(new AdminApiError(404, 'missing', { error: 'missing' }));
+    const result = fail(
+      new AdminApiError(404, 'missing', { error: 'missing' })
+    );
     expect(result.isError).toBe(true);
     expect(result.content[0].text).toContain('"status": 404');
   });

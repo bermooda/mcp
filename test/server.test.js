@@ -61,7 +61,9 @@ describe('createServer', () => {
 
   it('upsert_product creates or updates via client', async () => {
     const client = {
-      createProduct: vi.fn(async (body) => ({ product: { id: 'p1', ...body } })),
+      createProduct: vi.fn(async (body) => ({
+        product: { id: 'p1', ...body },
+      })),
       updateProduct: vi.fn(async (id, body) => ({
         product: { id, ...body },
       })),
@@ -109,10 +111,7 @@ describe('createServer', () => {
       client: /** @type {any} */ (client),
     });
     const handler = server._registeredTools.import_products_csv.handler;
-    const result = await handler(
-      { csv: 'title\nA\nB', dryRun: true },
-      {}
-    );
+    const result = await handler({ csv: 'title\nA\nB', dryRun: true }, {});
     expect(client.importCsv).not.toHaveBeenCalled();
     expect(result.content[0].text).toContain('"dryRun": true');
   });
@@ -157,10 +156,7 @@ describe('createServer', () => {
       client: /** @type {any} */ (client),
     });
     const handler = server._registeredTools.setup_shop.handler;
-    const result = await handler(
-      { general: { shopName: 'Acme' } },
-      {}
-    );
+    const result = await handler({ general: { shopName: 'Acme' } }, {});
     expect(result.isError).toBe(true);
     expect(client.updateSettings).not.toHaveBeenCalled();
   });
@@ -171,8 +167,7 @@ describe('createServer', () => {
       config: BASE_CONFIG,
       client: /** @type {any} */ (client),
     });
-    const handler =
-      server._registeredTools.delete_webhook_subscription.handler;
+    const handler = server._registeredTools.delete_webhook_subscription.handler;
     const result = await handler({ id: 'wh_1' }, {});
     expect(result.isError).toBe(true);
     expect(client.deleteWebhookSubscription).not.toHaveBeenCalled();

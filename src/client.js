@@ -349,11 +349,7 @@ export class AdminClient {
     const url = new URL('/api/admin/v1/media', `${this.baseUrl}/`);
     const bytes = Buffer.from(base64, 'base64');
     const formData = new FormData();
-    formData.append(
-      'file',
-      new Blob([bytes], { type: mimeType }),
-      filename
-    );
+    formData.append('file', new Blob([bytes], { type: mimeType }), filename);
 
     const res = await this.fetchFn(url, {
       method: 'POST',

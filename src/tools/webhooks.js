@@ -42,9 +42,7 @@ export function registerWebhookTools(server, client) {
         'Create a webhook subscription (url, events, optional secret/label).',
       inputSchema: {
         url: z.string().url(),
-        events: z
-          .array(z.string())
-          .describe('Domain events or "*" for all'),
+        events: z.array(z.string()).describe('Domain events or "*" for all'),
         secret: z.string().optional(),
         label: z.string().optional(),
       },
@@ -79,10 +77,7 @@ export function registerWebhookTools(server, client) {
         'Permanently delete a webhook subscription and its deliveries. Requires confirm=true.',
       inputSchema: {
         id: z.string(),
-        confirm: z
-          .boolean()
-          .optional()
-          .describe('Must be true to delete'),
+        confirm: z.boolean().optional().describe('Must be true to delete'),
       },
     },
     async ({ id, confirm }) =>

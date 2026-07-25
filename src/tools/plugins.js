@@ -47,10 +47,7 @@ export function registerPluginTools(server, client) {
     async ({ pluginId, enabled, order, settings, confirm }) =>
       runTool(async () => {
         if (enabled === false) {
-          requireConfirm(
-            confirm,
-            `disable plugin ${pluginId ?? '(unknown)'}`
-          );
+          requireConfirm(confirm, `disable plugin ${pluginId ?? '(unknown)'}`);
         }
 
         /** @type {Record<string, unknown>} */
@@ -60,11 +57,7 @@ export function registerPluginTools(server, client) {
         if (order) body.order = order;
         if (settings) body.settings = settings;
 
-        if (
-          typeof enabled !== 'boolean' &&
-          !order &&
-          !settings
-        ) {
+        if (typeof enabled !== 'boolean' && !order && !settings) {
           throw new Error(
             'Provide enabled (+ pluginId), order, and/or settings (+ pluginId)'
           );

@@ -17,10 +17,7 @@ export function registerMediaTools(server, client) {
         base64: z.string().describe('Base64-encoded file bytes'),
         filename: z.string().describe('Original filename'),
         mimeType: z.string().describe('MIME type, e.g. image/png'),
-        confirm: z
-          .boolean()
-          .optional()
-          .describe('Must be true to upload'),
+        confirm: z.boolean().optional().describe('Must be true to upload'),
       },
     },
     async ({ base64, filename, mimeType, confirm }) =>
