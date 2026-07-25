@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: 24
           cache: npm
       - name: Install
         run: npm ci
@@ -27,11 +27,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: 24
           cache: npm
       - name: Install
         run: npm ci
       - name: Test
         run: npm test
       - name: Smoke server factory
-        run: node --input-type=module -e "import { createServer } from './src/server.js'; createServer({ config: { baseUrl: 'http://localhost:3000', apiKey: 'berm_ci' } }); console.log('ok');"
+        run: >-
+          node --input-type=module -e
+          "import { createServer } from './src/server.js';
+          createServer({ config: { baseUrl: 'http://localhost:3000', apiKey: 'berm_ci' } });
+          console.log('ok');"
