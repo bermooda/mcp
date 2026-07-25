@@ -251,4 +251,156 @@ export class AdminClient {
       body,
     });
   }
+
+  // --- Themes ----------------------------------------------------------
+
+  async listThemes() {
+    return this.request('/api/admin/v1/themes');
+  }
+
+  /**
+   * @param {Record<string, unknown>} body
+   */
+  async updateThemes(body) {
+    return this.request('/api/admin/v1/themes', {
+      method: 'PATCH',
+      body,
+    });
+  }
+
+  // --- Plugins ---------------------------------------------------------
+
+  async listPlugins() {
+    return this.request('/api/admin/v1/plugins');
+  }
+
+  /**
+   * @param {Record<string, unknown>} body
+   */
+  async updatePlugins(body) {
+    return this.request('/api/admin/v1/plugins', {
+      method: 'PATCH',
+      body,
+    });
+  }
+
+  // --- Webhooks --------------------------------------------------------
+
+  /**
+   * @param {{ page?: number, limit?: number }} [query]
+   */
+  async listWebhookSubscriptions(query = {}) {
+    return this.request('/api/admin/v1/webhook-subscriptions', { query });
+  }
+
+  /**
+   * @param {string} id
+   */
+  async getWebhookSubscription(id) {
+    return this.request(
+      `/api/admin/v1/webhook-subscriptions/${encodeURIComponent(id)}`
+    );
+  }
+
+  /**
+   * @param {Record<string, unknown>} body
+   */
+  async createWebhookSubscription(body) {
+    return this.request('/api/admin/v1/webhook-subscriptions', {
+      method: 'POST',
+      body,
+    });
+  }
+
+  /**
+   * @param {string} id
+   * @param {Record<string, unknown>} body
+   */
+  async updateWebhookSubscription(id, body) {
+    return this.request(
+      `/api/admin/v1/webhook-subscriptions/${encodeURIComponent(id)}`,
+      {
+        method: 'PATCH',
+        body,
+      }
+    );
+  }
+
+  /**
+   * @param {string} id
+   */
+  async deleteWebhookSubscription(id) {
+    return this.request(
+      `/api/admin/v1/webhook-subscriptions/${encodeURIComponent(id)}`,
+      {
+        method: 'DELETE',
+      }
+    );
+  }
+
+  // --- Media -----------------------------------------------------------
+
+  /**
+   * Upload a file via multipart POST (field name `file`).
+   *
+   * @param {{ base64: string, filename: string, mimeType: string }} params
+   */
+  async uploadMedia({ base64, filename, mimeType }) {
+    const url = new URL('/api/admin/v1/media', `${this.baseUrl}/`);
+    const bytes = Buffer.from(base64, 'base64');
+    const formData = new FormData();
+    formData.append(
+      'file',
+      new Blob([bytes], { type: mimeType }),
+      filename
+    );
+
+    const res = await this.fetchFn(url, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${this.apiKey}`,
+        Accept: 'application/json',
+      },
+      body: formData,
+    });
+
+    const text = await res.text();
+    let data = null;
+    if (text) {
+      try {
+        data = JSON.parse(text);
+      } catch {
+        data = text;
+      }
+    }
+
+    if (!res.ok) {
+      const message =
+        (data &&
+          typeof data === 'object' &&
+          'error' in data &&
+          typeof data.error === 'string' &&
+          data.error) ||
+        `Admin API POST ${url.pathname} failed (${res.status})`;
+      throw new AdminApiError(res.status, message, data);
+    }
+
+    return data;
+  }
+
+  // --- Inventory -------------------------------------------------------
+
+  async listInventoryLocations() {
+    return this.request('/api/admin/v1/inventory/locations');
+  }
+
+  /**
+   * @param {{ variantId: string, locationId: string, quantity: number }} params
+   */
+  async setInventoryLevel({ variantId, locationId, quantity }) {
+    return this.request('/api/admin/v1/inventory/levels', {
+      method: 'PUT',
+      body: { variantId, locationId, quantity },
+    });
+  }
 }

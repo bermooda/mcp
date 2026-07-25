@@ -6,9 +6,15 @@ import {
   registerAuthTools,
   registerCategoryTools,
   registerImportTools,
+  registerInventoryTools,
+  registerMediaTools,
   registerOrderTools,
+  registerPluginTools,
   registerProductTools,
   registerSettingsTools,
+  registerSetupTools,
+  registerThemeTools,
+  registerWebhookTools,
 } from './tools/index.js';
 
 export const SERVER_NAME = 'bermooda-mcp';
@@ -38,6 +44,12 @@ export function createServer(options = {}) {
   registerCategoryTools(server, client);
   registerOrderTools(server, client);
   registerImportTools(server, client);
+  registerSetupTools(server, client);
+  registerThemeTools(server, client);
+  registerPluginTools(server, client);
+  registerWebhookTools(server, client);
+  registerMediaTools(server, client);
+  registerInventoryTools(server, client);
 
   // Optional read-heavy resources for agent context.
   server.registerResource(
