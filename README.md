@@ -96,6 +96,12 @@ Merge [examples/claude_desktop_config.json](./examples/claude_desktop_config.jso
 | `upload_media`                | Multipart media upload (`confirm=true`)                                               |
 | `list_inventory_locations`    | Locations with inventory levels                                                       |
 | `set_inventory_level`         | Set variant quantity at a location                                                    |
+| `get_overview_kpis`           | Revenue, orders, AOV, conversion for a range                                          |
+| `get_sales_over_time`         | Daily sales buckets                                                                   |
+| `get_top_products`            | Top products by revenue                                                               |
+| `get_sales_by_category`       | Revenue by category                                                                   |
+| `get_ops_metrics`             | Abandoned checkouts, recent orders, low stock                                         |
+| `get_dashboard_report`        | Full composed analytics payload                                                       |
 
 ## Resources
 
