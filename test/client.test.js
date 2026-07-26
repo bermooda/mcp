@@ -214,6 +214,48 @@ describe('AdminClient', () => {
     expect(urls[4]).toContain('/reports/ops?');
     expect(urls[5]).toContain('/reports/dashboard?');
   });
+
+  it('Phase 2 report methods hit customer, inventory, and export routes', async () => {
+    const fetchFn = vi.fn(async (url) => {
+      const href = String(url);
+      expect(href).toContain('/api/admin/v1/reports/');
+      return {
+        ok: true,
+        status: 200,
+        text: async () => JSON.stringify({ ok: true, href }),
+      };
+    });
+
+    const client = new AdminClient(
+      { baseUrl: 'http://localhost:5173', apiKey: 'berm_test' },
+      { fetch: fetchFn }
+    );
+
+    await client.getCustomerMetrics({
+      startDate: '2026-01-01',
+      endDate: '2026-01-31',
+      limit: 10,
+    });
+    await client.getInventoryMetrics({
+      currency: 'USD',
+      threshold: 5,
+      limit: 10,
+    });
+    await client.getExportMetrics({
+      startDate: '2026-01-01',
+      endDate: '2026-01-31',
+      limit: 5,
+    });
+
+    const urls = fetchFn.mock.calls.map(([u]) => String(u));
+    expect(urls[0]).toContain('/reports/customers?');
+    expect(urls[0]).toContain('startDate=2026-01-01');
+    expect(urls[1]).toContain('/reports/inventory?');
+    expect(urls[1]).toContain('currency=USD');
+    expect(urls[1]).toContain('threshold=5');
+    expect(urls[2]).toContain('/reports/exports?');
+    expect(urls[2]).toContain('limit=5');
+  });
 });
 
 describe('result helpers', () => {

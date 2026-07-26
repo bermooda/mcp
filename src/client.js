@@ -431,4 +431,19 @@ export class AdminClient {
   async getDashboardReport(query = {}) {
     return this.request('/api/admin/v1/reports/dashboard', { query });
   }
+
+  /** @param {Record<string, string | number | boolean | undefined>} [query] */
+  async getCustomerMetrics(query = {}) {
+    return this.request('/api/admin/v1/reports/customers', { query });
+  }
+
+  /** @param {Record<string, string | number | boolean | undefined>} [query] */
+  async getInventoryMetrics(query = {}) {
+    return this.request('/api/admin/v1/reports/inventory', { query });
+  }
+
+  /** @param {Record<string, string | number | boolean | undefined>} [query] */
+  async getExportMetrics(query = {}) {
+    return this.request('/api/admin/v1/reports/exports', { query });
+  }
 }
