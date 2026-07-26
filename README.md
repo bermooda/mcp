@@ -1,4 +1,4 @@
-# bermooda-mcp
+# Official bermooda MCP
 
 MCP server for [bermooda](https://github.com/bermooda/bermooda) shops. Thin facade over the Admin REST API (`/api/admin/v1`) for Cursor, Claude Desktop, and other MCP clients.
 
