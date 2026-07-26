@@ -2,7 +2,7 @@
 
 MCP server for [bermooda](https://github.com/bermooda/bermooda) shops. Thin facade over the Admin REST API (`/api/admin/v1`) for Cursor, Claude Desktop, and other MCP clients.
 
-**Package:** `bermooda-mcp`  
+**Package:** `@bermooda/mcp`  
 **Phase:** C + D — setup orchestration, themes/plugins, webhooks, media, inventory, Streamable HTTP ([agent-integration.md](https://github.com/bermooda/bermooda/blob/main/docs/agent-integration.md))
 
 ## Requirements
@@ -29,7 +29,7 @@ Add to Cursor MCP settings (or project `.cursor/mcp.json`):
   "mcpServers": {
     "bermooda": {
       "command": "npx",
-      "args": ["-y", "bermooda-mcp"],
+      "args": ["-y", "@bermooda/mcp"],
       "env": {
         "BERMOODA_URL": "http://localhost:5173",
         "BERMOODA_API_KEY": "berm_REPLACE_ME"
@@ -46,7 +46,7 @@ Local checkout (no publish):
   "mcpServers": {
     "bermooda": {
       "command": "node",
-      "args": ["/ABSOLUTE/PATH/TO/bermooda-mcp/src/index.js"],
+      "args": ["/ABSOLUTE/PATH/TO/mcp/src/index.js"],
       "env": {
         "BERMOODA_URL": "http://localhost:5173",
         "BERMOODA_API_KEY": "berm_REPLACE_ME"
@@ -144,7 +144,7 @@ Point MCP clients that support Streamable HTTP at the `/mcp` URL with the same b
 ## Architecture
 
 ```
-Cursor / Claude  --stdio or HTTP-->  bermooda-mcp  --HTTP Bearer-->  /api/admin/v1
+Cursor / Claude  --stdio or HTTP-->  @bermooda/mcp  --HTTP Bearer-->  /api/admin/v1
 ```
 
 No Prisma or shop DB access from this process. Domain logic stays in the bermooda app.

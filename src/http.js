@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * bermooda-mcp — Streamable HTTP MCP server for the bermooda Admin API.
+ * @bermooda/mcp — Streamable HTTP MCP server for the bermooda Admin API.
  *
  * Env:
  *   BERMOODA_URL      Shop origin (http://localhost:5173)
