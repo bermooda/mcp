@@ -1,5 +1,5 @@
 {
-  "name": "bermooda-mcp",
+  "name": "@bermooda/mcp",
   "version": "0.1.0",
   "description": "MCP server for bermooda Admin API — Cursor, Claude Desktop, and other MCP clients",
   "type": "module",
@@ -27,10 +27,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/bermooda/bermooda-mcp.git"
+    "url": "https://github.com/bermooda/mcp.git"
   },
-  "homepage": "https://github.com/bermooda/bermooda-mcp",
-  "bugs": "https://github.com/bermooda/bermooda-mcp/issues",
+  "homepage": "https://github.com/bermooda/mcp",
+  "bugs": "https://github.com/bermooda/mcp/issues",
+  "publishConfig": {
+    "access": "public"
+  },
   "keywords": [
     "bermooda",
     "mcp",

@@ -18,7 +18,7 @@ import {
   registerWebhookTools,
 } from './tools/index.js';
 
-export const SERVER_NAME = 'bermooda-mcp';
+export const SERVER_NAME = '@bermooda/mcp';
 export const SERVER_VERSION = '0.1.0';
 
 /**

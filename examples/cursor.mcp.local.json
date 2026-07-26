@@ -2,7 +2,7 @@
   "mcpServers": {
     "bermooda": {
       "command": "node",
-      "args": ["/ABSOLUTE/PATH/TO/bermooda-mcp/src/index.js"],
+      "args": ["/ABSOLUTE/PATH/TO/mcp/src/index.js"],
       "env": {
         "BERMOODA_URL": "http://localhost:5173",
         "BERMOODA_API_KEY": "berm_REPLACE_ME"
