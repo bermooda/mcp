@@ -102,6 +102,9 @@ Merge [examples/claude_desktop_config.json](./examples/claude_desktop_config.jso
 | `get_sales_by_category`       | Revenue by category                                                                   |
 | `get_ops_metrics`             | Abandoned checkouts, recent orders, low stock                                         |
 | `get_dashboard_report`        | Full composed analytics payload                                                       |
+| `get_customer_metrics`        | New/returning customers, order split, top spenders                                    |
+| `get_inventory_metrics`       | Low/out-of-stock snapshot, stock value, by location                                   |
+| `get_export_metrics`          | Scheduled export counts, recent runs, failure rate                                    |
 
 ## Resources
 

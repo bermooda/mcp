@@ -97,4 +97,46 @@ export function registerReportingTools(server, client) {
     },
     async (args) => runTool(() => client.getDashboardReport(args))
   );
+
+  server.registerTool(
+    'get_customer_metrics',
+    {
+      title: 'Get customer metrics',
+      description:
+        'New/returning customers, paid order split, and top customers by revenue for a date range.',
+      inputSchema: reportQuerySchema,
+    },
+    async (args) => runTool(() => client.getCustomerMetrics(args))
+  );
+
+  server.registerTool(
+    'get_inventory_metrics',
+    {
+      title: 'Get inventory metrics',
+      description:
+        'Snapshot low/out-of-stock lists, stock value, and per-location units (not date-ranged).',
+      inputSchema: {
+        limit: reportQuerySchema.limit,
+        locale: reportQuerySchema.locale,
+        currency: z.string().optional(),
+        threshold: z.number().int().positive().optional(),
+      },
+    },
+    async (args) => runTool(() => client.getInventoryMetrics(args))
+  );
+
+  server.registerTool(
+    'get_export_metrics',
+    {
+      title: 'Get export metrics',
+      description:
+        'Scheduled export counts, recent runs (no CSV), and failure rate for a date range.',
+      inputSchema: {
+        startDate: reportQuerySchema.startDate,
+        endDate: reportQuerySchema.endDate,
+        limit: reportQuerySchema.limit,
+      },
+    },
+    async (args) => runTool(() => client.getExportMetrics(args))
+  );
 }

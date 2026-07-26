@@ -54,6 +54,9 @@ describe('createServer', () => {
       'get_sales_by_category',
       'get_ops_metrics',
       'get_dashboard_report',
+      'get_customer_metrics',
+      'get_inventory_metrics',
+      'get_export_metrics',
     ];
 
     for (const name of expected) {
@@ -215,5 +218,29 @@ describe('createServer', () => {
     });
     expect(result.isError).toBeFalsy();
     expect(result.content[0].text).toContain('1000');
+  });
+
+  it('get_customer_metrics forwards query to client', async () => {
+    const client = {
+      getCustomerMetrics: vi.fn(async () => ({
+        customers: { newCustomers: 3 },
+      })),
+    };
+    const { server } = createServer({
+      config: BASE_CONFIG,
+      client: /** @type {any} */ (client),
+    });
+    const handler = server._registeredTools.get_customer_metrics.handler;
+    const result = await handler(
+      { startDate: '2026-01-01', endDate: '2026-01-31', limit: 10 },
+      {}
+    );
+    expect(client.getCustomerMetrics).toHaveBeenCalledWith({
+      startDate: '2026-01-01',
+      endDate: '2026-01-31',
+      limit: 10,
+    });
+    expect(result.isError).toBeFalsy();
+    expect(result.content[0].text).toContain('newCustomers');
   });
 });
