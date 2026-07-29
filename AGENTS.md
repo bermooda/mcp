@@ -4,7 +4,7 @@
 
 Publishing is automated by
 [release-please](https://github.com/googleapis/release-please) on every push to
-`master` (see `.github/workflows/release-please.yml` and
+`master` (see `.github/workflows/publish.yml` and
 `release-please-config.json`). **Commit subjects and PR titles must use
 [Conventional Commits](https://www.conventionalcommits.org/)** so the correct
 semver bump (or no release) is chosen.
