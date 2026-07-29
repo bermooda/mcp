@@ -1,0 +1,17 @@
+---
+description: After finishing feature/plan implementation, always push and open a PR
+alwaysApply: true
+---
+
+# Always create a PR
+
+When implementation work is complete (feature branch, plan tasks, finishing-a-development-branch), **do not ask** whether to merge locally, keep as-is, or discard.
+
+Default action:
+
+1. Verify tests/lint as required by the repo
+2. Push the branch with `-u` if needed
+3. Create a pull request with `gh pr create`
+4. Return the PR URL
+
+Only skip creating a PR if the user explicitly says not to (e.g. "don't open a PR", "keep local only").
