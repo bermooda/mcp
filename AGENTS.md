@@ -2,11 +2,20 @@
 
 ## Releases and commit messages
 
-Publishing is automated by [semantic-release](https://semantic-release.org/) on
-every push to `master` (see `.github/workflows/publish.yml` and
-`release.config.js`). **Commit subjects and PR titles must use
+Publishing is automated by
+[release-please](https://github.com/googleapis/release-please) on every push to
+`master` (see `.github/workflows/publish.yml` and
+`release-please-config.json`). **Commit subjects and PR titles must use
 [Conventional Commits](https://www.conventionalcommits.org/)** so the correct
 semver bump (or no release) is chosen.
+
+### How it works
+
+1. Merge conventional commits to `master`.
+2. release-please opens or updates a **Release PR** (version bump +
+   `CHANGELOG.md` + `package.json` / `package-lock.json`).
+3. Merge that Release PR → GitHub Release/tag is created and the package is
+   published to npm (OIDC trusted publishing).
 
 ### Format
 
@@ -25,7 +34,8 @@ semver bump (or no release) is chosen.
 
 ### Types and release impact
 
-These match `release.config.js`. Prefer the most accurate type for the change.
+These match `release-please-config.json` changelog sections. Prefer the most
+accurate type for the change.
 
 | Type       | When to use                                      | Release |
 | ---------- | ------------------------------------------------ | ------- |
@@ -46,7 +56,7 @@ Examples:
 ```text
 feat: add customer search MCP tool
 fix(http): honor BERMOODA_MCP_PORT override
-ci: automate npm publish with semantic-release
+ci: switch publishing to release-please
 chore: bump oxlint
 docs: document conventional commits for agents
 feat!: rename tool IDs for Admin API v2
@@ -54,7 +64,7 @@ feat!: rename tool IDs for Admin API v2
 
 ### PR / squash-merge titles
 
-If the PR is squash-merged, **the squash commit subject is what semantic-release
+If the PR is squash-merged, **the squash commit subject is what release-please
 sees**. Titles must also be Conventional Commits (`feat: …`, `fix: …`, etc.).
 Do not use titles like “Update publish workflow” or “Address review feedback”.
 
@@ -63,7 +73,8 @@ Do not use titles like “Update publish workflow” or “Address review feedba
 - Do **not** run `npm version`, edit `"version"` in `package.json` for releases,
   or push `v*` tags by hand.
 - Do **not** put release notes or version bumps in feature commits;
-  semantic-release owns that (`chore(release): x.y.z [skip ci]`).
+  release-please owns that via the Release PR (and updates
+  `.release-please-manifest.json`).
 
 ### npm package contents
 

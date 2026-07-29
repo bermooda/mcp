@@ -1,4 +1,4 @@
-name: Publish
+name: Release Please
 
 on:
   push:
@@ -9,34 +9,47 @@ permissions:
   contents: read
 
 jobs:
-  publish:
+  release-please:
     runs-on: ubuntu-latest
     permissions:
-      contents: write # GitHub releases + version bump commit
+      contents: write # Release PRs, tags, GitHub Releases
       issues: write # Comment on released issues
-      pull-requests: write # Comment on released PRs
+      pull-requests: write # Open/update Release PRs
       id-token: write # npm trusted publishing (OIDC)
     steps:
-      - uses: actions/checkout@v7
+      - uses: googleapis/release-please-action@v4
+        id: release
         with:
-          fetch-depth: 0 # semantic-release needs full history + tags
+          target-branch: master
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      # Publish only when a Release PR merge created a new GitHub release.
+      - uses: actions/checkout@v7
+        if: ${{ steps.release.outputs.release_created }}
 
       - uses: actions/setup-node@v7
+        if: ${{ steps.release.outputs.release_created }}
         with:
           node-version: '22'
-          # Do not set registry-url — it writes an .npmrc that conflicts with
-          # semantic-release + npm trusted publishing (OIDC).
+          # Do not set registry-url — it writes an .npmrc that can conflict
+          # with npm trusted publishing (OIDC).
           # Do not cache deps for release publishes (npm trusted publishing guidance)
 
       - name: Ensure npm supports trusted publishing
+        if: ${{ steps.release.outputs.release_created }}
         run: npm install -g npm@latest
 
-      - run: npm ci
-      - run: npm test
-      - run: npm run lint
+      - if: ${{ steps.release.outputs.release_created }}
+        run: npm ci
 
-      - name: Release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # No NPM_TOKEN — OIDC trusted publishing. Provenance is automatic.
-        run: npx semantic-release
+      - if: ${{ steps.release.outputs.release_created }}
+        run: npm test
+
+      - if: ${{ steps.release.outputs.release_created }}
+        run: npm run lint
+
+      - name: Publish to npm
+        if: ${{ steps.release.outputs.release_created }}
+        # No NPM_TOKEN — OIDC trusted publishing. Provenance via publishConfig.
+        run: npm publish
