@@ -22,6 +22,12 @@ jobs:
       - run: npm test
       - run: npm run lint
       - name: Publish to npm
-        run: npm publish --access public --provenance
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          if npm view "@bermooda/mcp@${VERSION}" version >/dev/null 2>&1; then
+            echo "Skipping publish: @bermooda/mcp@${VERSION} is already on npm"
+            exit 0
+          fi
+          npm publish --access public --provenance
