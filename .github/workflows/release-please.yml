@@ -1,0 +1,55 @@
+name: Release Please
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # Release PRs, tags, GitHub Releases
+      issues: write # Comment on released issues
+      pull-requests: write # Open/update Release PRs
+      id-token: write # npm trusted publishing (OIDC)
+    steps:
+      - uses: googleapis/release-please-action@v4
+        id: release
+        with:
+          target-branch: master
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      # Publish only when a Release PR merge created a new GitHub release.
+      - uses: actions/checkout@v7
+        if: ${{ steps.release.outputs.release_created }}
+
+      - uses: actions/setup-node@v7
+        if: ${{ steps.release.outputs.release_created }}
+        with:
+          node-version: '22'
+          # Do not set registry-url — it writes an .npmrc that can conflict
+          # with npm trusted publishing (OIDC).
+          # Do not cache deps for release publishes (npm trusted publishing guidance)
+
+      - name: Ensure npm supports trusted publishing
+        if: ${{ steps.release.outputs.release_created }}
+        run: npm install -g npm@latest
+
+      - if: ${{ steps.release.outputs.release_created }}
+        run: npm ci
+
+      - if: ${{ steps.release.outputs.release_created }}
+        run: npm test
+
+      - if: ${{ steps.release.outputs.release_created }}
+        run: npm run lint
+
+      - name: Publish to npm
+        if: ${{ steps.release.outputs.release_created }}
+        # No NPM_TOKEN — OIDC trusted publishing. Provenance via publishConfig.
+        run: npm publish
