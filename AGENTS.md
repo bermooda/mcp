@@ -29,8 +29,12 @@ semver bump (or no release) is chosen.
 
 - Imperative mood, lowercase description, no trailing period
 - Keep the subject ≤ ~72 characters
-- Breaking changes: append `!` after the type/scope (`feat!: …`) and/or add a
-  `BREAKING CHANGE:` footer
+- Breaking changes: **not marked before v1.0.** This package is below 1.0.0, so
+  do not use `!` (`feat!: …`) or a `BREAKING CHANGE:` footer, even for breaking
+  changes. Describe the break in the PR body and the changelog/upgrade notes
+  instead. `release-please-config.json` sets `bump-minor-pre-major: true` as a
+  safety net, so a stray marker bumps the minor version, never to 1.0.0. 1.0.0
+  is a deliberate decision, released with a `Release-As: 1.0.0` footer.
 
 ### Types and release impact
 
@@ -59,7 +63,6 @@ fix(http): honor BERMOODA_MCP_PORT override
 ci: switch publishing to release-please
 chore: bump oxlint
 docs: document conventional commits for agents
-feat!: rename tool IDs for Admin API v2
 ```
 
 ### PR / squash-merge titles
