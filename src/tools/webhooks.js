@@ -39,11 +39,16 @@ export function registerWebhookTools(server, client) {
     {
       title: 'Create webhook subscription',
       description:
-        'Create a webhook subscription (url, events, optional secret/label).',
+        'Create a webhook subscription (url, events and secret; optional label).',
       inputSchema: {
         url: z.string().url(),
         events: z.array(z.string()).describe('Domain events or "*" for all'),
-        secret: z.string().optional(),
+        secret: z
+          .string()
+          .min(1)
+          .describe(
+            'Signing secret for the X-Bermooda-Signature HMAC (required)'
+          ),
         label: z.string().optional(),
       },
     },
