@@ -73,7 +73,7 @@ Merge [examples/claude_desktop_config.json](./examples/claude_desktop_config.jso
 | `setup_shop`                  | Orchestrate settings + categories + products/CSV + theme (`dryRun` or `confirm=true`) |
 | `list_products`               | Paginated product list                                                                |
 | `get_product`                 | Product by id                                                                         |
-| `upsert_product`              | Create (no id) or update (with id)                                                    |
+| `upsert_product`              | Create (no id; needs `title` and `locale`) or update (with id)                        |
 | `delete_product`              | Delete product (`confirm=true`)                                                       |
 | `list_categories`             | Category tree                                                                         |
 | `get_category`                | Category by id                                                                        |

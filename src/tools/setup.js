@@ -126,7 +126,9 @@ export function registerSetupTools(server, client) {
         products: z
           .array(z.record(z.unknown()))
           .optional()
-          .describe('Products to create individually'),
+          .describe(
+            'Products to create individually (each needs title and locale)'
+          ),
         productsCsv: z
           .string()
           .optional()
