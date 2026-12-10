@@ -7,7 +7,7 @@ import { fail, requireConfirm } from '../src/lib/result.js';
 describe('loadConfig', () => {
   it('requires URL and key', () => {
     expect(() => loadConfig({})).toThrow(/BERMOODA_URL/);
-    expect(() => loadConfig({ BERMOODA_URL: 'http://localhost:5173' })).toThrow(
+    expect(() => loadConfig({ BERMOODA_URL: 'http://localhost:3000' })).toThrow(
       /BERMOODA_API_KEY/
     );
   });
@@ -15,7 +15,7 @@ describe('loadConfig', () => {
   it('rejects non-berm_ keys and bad URLs', () => {
     expect(() =>
       loadConfig({
-        BERMOODA_URL: 'http://localhost:5173',
+        BERMOODA_URL: 'http://localhost:3000',
         BERMOODA_API_KEY: 'sk_test',
       })
     ).toThrow(/berm_/);
@@ -41,7 +41,7 @@ describe('AdminClient', () => {
   it('sends bearer auth and parses JSON', async () => {
     const fetchFn = vi.fn(async (url, init) => {
       expect(String(url)).toBe(
-        'http://localhost:5173/api/admin/v1/products?page=1&limit=10'
+        'http://localhost:3000/api/admin/v1/products?page=1&limit=10'
       );
       expect(init.headers.Authorization).toBe('Bearer berm_test');
       return {
@@ -53,7 +53,7 @@ describe('AdminClient', () => {
     });
 
     const client = new AdminClient(
-      { baseUrl: 'http://localhost:5173', apiKey: 'berm_test' },
+      { baseUrl: 'http://localhost:3000', apiKey: 'berm_test' },
       { fetch: fetchFn }
     );
     const data = await client.listProducts({ page: 1, limit: 10 });
@@ -63,7 +63,7 @@ describe('AdminClient', () => {
 
   it('throws AdminApiError on failure', async () => {
     const client = new AdminClient(
-      { baseUrl: 'http://localhost:5173', apiKey: 'berm_test' },
+      { baseUrl: 'http://localhost:3000', apiKey: 'berm_test' },
       {
         fetch: async () => ({
           ok: false,
@@ -91,7 +91,7 @@ describe('AdminClient', () => {
       };
     });
     const client = new AdminClient(
-      { baseUrl: 'http://localhost:5173/', apiKey: 'berm_test' },
+      { baseUrl: 'http://localhost:3000/', apiKey: 'berm_test' },
       { fetch: fetchFn }
     );
 
@@ -124,7 +124,7 @@ describe('AdminClient', () => {
       };
     });
     const client = new AdminClient(
-      { baseUrl: 'http://localhost:5173/', apiKey: 'berm_test' },
+      { baseUrl: 'http://localhost:3000/', apiKey: 'berm_test' },
       { fetch: fetchFn }
     );
 
@@ -186,7 +186,7 @@ describe('AdminClient', () => {
     });
 
     const client = new AdminClient(
-      { baseUrl: 'http://localhost:5173', apiKey: 'berm_test' },
+      { baseUrl: 'http://localhost:3000', apiKey: 'berm_test' },
       { fetch: fetchFn }
     );
 
@@ -227,7 +227,7 @@ describe('AdminClient', () => {
     });
 
     const client = new AdminClient(
-      { baseUrl: 'http://localhost:5173', apiKey: 'berm_test' },
+      { baseUrl: 'http://localhost:3000', apiKey: 'berm_test' },
       { fetch: fetchFn }
     );
 

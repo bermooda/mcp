@@ -4,7 +4,7 @@
  * @bermooda/mcp — stdio MCP server for the bermooda Admin API.
  *
  * Env:
- *   BERMOODA_URL      Shop origin (http://localhost:5173)
+ *   BERMOODA_URL      Shop origin (http://localhost:3000)
  *   BERMOODA_API_KEY  Admin API key (berm_…)
  *
  * stdout is reserved for MCP JSON-RPC — log only to stderr.

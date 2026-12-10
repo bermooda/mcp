@@ -145,7 +145,7 @@ export function registerProductTools(server, client) {
     {
       title: 'Upsert product',
       description:
-        'Create a product (omit id) or update an existing one (pass id). Body fields match Admin API create/PATCH (e.g. title, slug, locale, description, published). Prices belong on variants, not the product.',
+        "Create a product (omit id) or update an existing one (pass id). Body fields match Admin API create/PATCH (e.g. title, slug, locale, description, published). Creating requires title and locale (the title is stored as that locale's translation). Prices belong on variants, not the product.",
       inputSchema: {
         id: z
           .string()

@@ -4,7 +4,7 @@
       "command": "node",
       "args": ["/ABSOLUTE/PATH/TO/mcp/src/index.js"],
       "env": {
-        "BERMOODA_URL": "http://localhost:5173",
+        "BERMOODA_URL": "http://localhost:3000",
         "BERMOODA_API_KEY": "berm_REPLACE_ME"
       }
     }

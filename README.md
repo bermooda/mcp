@@ -3,7 +3,7 @@
 MCP server for [bermooda](https://github.com/bermooda/bermooda) shops. Thin facade over the Admin REST API (`/api/admin/v1`) for Cursor, Claude Desktop, and other MCP clients.
 
 **Package:** `@bermooda/mcp`  
-**Phase:** C + D — setup orchestration, themes/plugins, webhooks, media, inventory, Streamable HTTP ([agent-integration.md](https://github.com/bermooda/bermooda/blob/main/docs/agent-integration.md))
+**Phase:** C + D — setup orchestration, themes/plugins, webhooks, media, inventory, Streamable HTTP ([agent-integration.md](https://github.com/bermooda/bermooda/blob/master/docs/agent-integration.md))
 
 ## Requirements
 
@@ -14,7 +14,7 @@ MCP server for [bermooda](https://github.com/bermooda/bermooda) shops. Thin faca
 
 | Variable           | Description                                 |
 | ------------------ | ------------------------------------------- |
-| `BERMOODA_URL`     | Shop origin, e.g. `http://localhost:5173`   |
+| `BERMOODA_URL`     | Shop origin, e.g. `http://localhost:3000`   |
 | `BERMOODA_API_KEY` | Admin-scoped API key (`berm_…`)             |
 | `PORT`             | HTTP transport listen port (default `8787`) |
 
@@ -31,7 +31,7 @@ Add to Cursor MCP settings (or project `.cursor/mcp.json`):
       "command": "npx",
       "args": ["-y", "@bermooda/mcp"],
       "env": {
-        "BERMOODA_URL": "http://localhost:5173",
+        "BERMOODA_URL": "http://localhost:3000",
         "BERMOODA_API_KEY": "berm_REPLACE_ME"
       }
     }
@@ -48,7 +48,7 @@ Local checkout (no publish):
       "command": "node",
       "args": ["/ABSOLUTE/PATH/TO/mcp/src/index.js"],
       "env": {
-        "BERMOODA_URL": "http://localhost:5173",
+        "BERMOODA_URL": "http://localhost:3000",
         "BERMOODA_API_KEY": "berm_REPLACE_ME"
       }
     }
@@ -73,7 +73,7 @@ Merge [examples/claude_desktop_config.json](./examples/claude_desktop_config.jso
 | `setup_shop`                  | Orchestrate settings + categories + products/CSV + theme (`dryRun` or `confirm=true`) |
 | `list_products`               | Paginated product list                                                                |
 | `get_product`                 | Product by id                                                                         |
-| `upsert_product`              | Create (no id) or update (with id)                                                    |
+| `upsert_product`              | Create (no id; needs `title` and `locale`) or update (with id)                        |
 | `delete_product`              | Delete product (`confirm=true`)                                                       |
 | `list_categories`             | Category tree                                                                         |
 | `get_category`                | Category by id                                                                        |
@@ -133,7 +133,7 @@ npx @modelcontextprotocol/inspector node ./src/index.js
 For cloud agents or clients that cannot spawn a local stdio process, run the Streamable HTTP transport:
 
 ```bash
-BERMOODA_URL=http://localhost:5173 BERMOODA_API_KEY=berm_… npm run start:http
+BERMOODA_URL=http://localhost:3000 BERMOODA_API_KEY=berm_… npm run start:http
 ```
 
 - **Endpoint:** `POST http://localhost:8787/mcp` (stateless; one MCP session per request)
@@ -147,7 +147,7 @@ Point MCP clients that support Streamable HTTP at the `/mcp` URL with the same b
 Cursor / Claude  --stdio or HTTP-->  @bermooda/mcp  --HTTP Bearer-->  /api/admin/v1
 ```
 
-No Prisma or shop DB access from this process. Domain logic stays in the bermooda app.
+No database access from this process. Domain logic stays in the bermooda app.
 
 ## License
 

@@ -4,7 +4,7 @@
  * @bermooda/mcp — Streamable HTTP MCP server for the bermooda Admin API.
  *
  * Env:
- *   BERMOODA_URL      Shop origin (http://localhost:5173)
+ *   BERMOODA_URL      Shop origin (http://localhost:3000)
  *   BERMOODA_API_KEY  Admin API key (berm_…)
  *   PORT              HTTP listen port (default 8787)
  */
