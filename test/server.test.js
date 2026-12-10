@@ -4,7 +4,7 @@ import { AdminClient } from '../src/client.js';
 import { createServer } from '../src/server.js';
 
 const BASE_CONFIG = {
-  baseUrl: 'http://localhost:5173',
+  baseUrl: 'http://localhost:3000',
   apiKey: 'berm_test',
 };
 

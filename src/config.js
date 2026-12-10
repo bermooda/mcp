@@ -6,7 +6,7 @@ import { config as loadDotenv } from 'dotenv';
 
 /**
  * @typedef {object} BermoodaConfig
- * @property {string} baseUrl Shop origin without trailing slash (e.g. http://localhost:5173)
+ * @property {string} baseUrl Shop origin without trailing slash (e.g. http://localhost:3000)
  * @property {string} apiKey  berm_… Admin API key
  */
 
@@ -22,7 +22,7 @@ export function loadConfig(env = process.env) {
 
   if (!rawUrl) {
     throw new Error(
-      'BERMOODA_URL is required (shop origin, e.g. http://localhost:5173)'
+      'BERMOODA_URL is required (shop origin, e.g. http://localhost:3000)'
     );
   }
   if (!apiKey) {
