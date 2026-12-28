@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { DESTRUCTIVE } from '../lib/annotations.js';
 import { requireConfirm, runTool } from '../lib/result.js';
 
 const SETTINGS_SECTIONS = [
@@ -109,6 +110,7 @@ export function registerSetupTools(server, client) {
     'setup_shop',
     {
       title: 'Setup shop',
+      annotations: DESTRUCTIVE,
       description:
         'Orchestrate initial shop configuration: settings sections, categories, products (or CSV import), and optional theme activation. dryRun=true previews the plan without API calls; otherwise confirm=true is required.',
       inputSchema: {

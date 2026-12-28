@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { OVERWRITES, READ_ONLY } from '../lib/annotations.js';
 import { requireConfirm, runTool } from '../lib/result.js';
 
 /**
@@ -11,6 +12,7 @@ export function registerPluginTools(server, client) {
     'list_plugins',
     {
       title: 'List plugins',
+      annotations: READ_ONLY,
       description:
         'List registered plugins, enabled ids, display order, and per-plugin settings.',
       inputSchema: {},
@@ -22,6 +24,7 @@ export function registerPluginTools(server, client) {
     'update_plugins',
     {
       title: 'Update plugins',
+      annotations: OVERWRITES,
       description:
         'Enable/disable a plugin, reorder plugins, and/or save plugin settings. Disabling requires confirm=true.',
       inputSchema: {

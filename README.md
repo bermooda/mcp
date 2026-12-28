@@ -12,11 +12,12 @@ MCP server for [bermooda](https://github.com/bermooda/bermooda) shops. Thin faca
 
 ## Configure
 
-| Variable           | Description                                 |
-| ------------------ | ------------------------------------------- |
-| `BERMOODA_URL`     | Shop origin, e.g. `http://localhost:3000`   |
-| `BERMOODA_API_KEY` | Admin-scoped API key (`berm_…`)             |
-| `PORT`             | HTTP transport listen port (default `8787`) |
+| Variable           | Description                               |
+| ------------------ | ----------------------------------------- |
+| `BERMOODA_URL`     | Shop origin, e.g. `http://localhost:3000` |
+| `BERMOODA_API_KEY` | Admin-scoped API key (`berm_…`)           |
+
+The [HTTP transport](#streamable-http) has a few settings of its own.
 
 Keys come from CLI/seed bootstrap or Admin UI (see bermooda `docs/api.md`).
 
@@ -137,9 +138,35 @@ BERMOODA_URL=http://localhost:3000 BERMOODA_API_KEY=berm_… npm run start:http
 ```
 
 - **Endpoint:** `POST http://localhost:8787/mcp` (stateless; one MCP session per request)
-- **Health:** `GET http://localhost:8787/health`
+- **Health:** `GET http://localhost:8787/health` (no token needed)
 
-Point MCP clients that support Streamable HTTP at the `/mcp` URL with the same bermooda env vars loaded in the server process (credentials are not passed per request).
+| Variable                     | Description                                                                                      |
+| ---------------------------- | ------------------------------------------------------------------------------------------------ |
+| `HOST`                       | Address to listen on (default `127.0.0.1`: this machine only)                                    |
+| `PORT`                       | Port to listen on (default `8787`)                                                               |
+| `BERMOODA_MCP_TOKEN`         | Bearer token clients must send, at least 16 characters. Required when other machines can connect |
+| `BERMOODA_MCP_ALLOWED_HOSTS` | Extra `Host`/`Origin` names to accept, comma separated, without port, e.g. the name of a proxy   |
+
+The server process holds the Admin API key, so whoever can call `/mcp` can administer the shop. By default it only serves clients on the same machine and refuses foreign `Host` and `Origin` headers.
+
+To serve other machines, set `HOST=0.0.0.0` and `BERMOODA_MCP_TOKEN` in `.env`. The server does not start on another address without a token; `openssl rand -hex 32` makes a good one.
+
+Clients then send it with every request:
+
+```json
+{
+  "mcpServers": {
+    "bermooda": {
+      "url": "https://mcp.example.com/mcp",
+      "headers": { "Authorization": "Bearer YOUR_BERMOODA_MCP_TOKEN" }
+    }
+  }
+}
+```
+
+The server speaks plain HTTP: put a TLS proxy in front of it on untrusted networks. **Behind a proxy or tunnel on the same machine, always set `BERMOODA_MCP_TOKEN`**: forwarded requests look local. Add the public name to `BERMOODA_MCP_ALLOWED_HOSTS` when the proxy passes the original `Host` on.
+
+**Upgrading from 0.1.1 or older:** the server used to listen on all interfaces without a token. If clients on other machines (or outside its container) use it, set `HOST=0.0.0.0` and `BERMOODA_MCP_TOKEN`, and add the token to those clients. Local clients need no change.
 
 ## Architecture
 

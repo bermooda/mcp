@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { CREATES } from '../lib/annotations.js';
 import { requireConfirm, runTool } from '../lib/result.js';
 
 /**
@@ -11,6 +12,7 @@ export function registerMediaTools(server, client) {
     'upload_media',
     {
       title: 'Upload media',
+      annotations: CREATES,
       description:
         'Upload a file to shop media storage via multipart POST. Requires confirm=true.',
       inputSchema: {

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { OVERWRITES, READ_ONLY } from '../lib/annotations.js';
 import { runTool } from '../lib/result.js';
 
 /**
@@ -11,6 +12,7 @@ export function registerThemeTools(server, client) {
     'list_themes',
     {
       title: 'List themes',
+      annotations: READ_ONLY,
       description:
         'List registered themes, active theme id/manifest, and active theme settings.',
       inputSchema: {},
@@ -22,6 +24,7 @@ export function registerThemeTools(server, client) {
     'activate_theme',
     {
       title: 'Activate theme',
+      annotations: OVERWRITES,
       description:
         'Activate a theme by id and/or save settings for the active theme.',
       inputSchema: {
