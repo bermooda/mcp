@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/bermooda/mcp/compare/v0.1.1...v0.2.0) (2026-12-29)
+
+
+### Features
+
+* **http:** listen on this machine by default, require a token for others ([#17](https://github.com/bermooda/mcp/issues/17)) ([f592531](https://github.com/bermooda/mcp/commit/f592531df1d93ca85730e117444b931ae9b9c69b))
+
 ## [0.1.1](https://github.com/bermooda/mcp/compare/v0.1.0...v0.1.1) (2026-12-10)
 
 
