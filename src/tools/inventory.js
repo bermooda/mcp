@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { OVERWRITES, READ_ONLY } from '../lib/annotations.js';
 import { runTool } from '../lib/result.js';
 
 /**
@@ -11,6 +12,7 @@ export function registerInventoryTools(server, client) {
     'list_inventory_locations',
     {
       title: 'List inventory locations',
+      annotations: READ_ONLY,
       description: 'List inventory locations with current inventory levels.',
       inputSchema: {},
     },
@@ -21,6 +23,7 @@ export function registerInventoryTools(server, client) {
     'set_inventory_level',
     {
       title: 'Set inventory level',
+      annotations: OVERWRITES,
       description:
         'Set quantity for a product variant at an inventory location.',
       inputSchema: {

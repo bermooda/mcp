@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module';
+
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 
 import { AdminClient } from './client.js';
@@ -18,8 +20,10 @@ import {
   registerWebhookTools,
 } from './tools/index.js';
 
-export const SERVER_NAME = '@bermooda/mcp';
-export const SERVER_VERSION = '0.1.0';
+const { name, version } = createRequire(import.meta.url)('../package.json');
+
+export const SERVER_NAME = name;
+export const SERVER_VERSION = version;
 
 /**
  * Build an MCP server wired to a bermooda Admin API client.

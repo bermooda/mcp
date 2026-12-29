@@ -20,20 +20,26 @@ export class AdminApiError extends Error {
   }
 }
 
+/** How long to wait for an ordinary call, and for uploads and imports. */
+const REQUEST_TIMEOUT_MS = 30_000;
+const LONG_REQUEST_TIMEOUT_MS = 5 * 60_000;
+
 export class AdminClient {
   /**
    * @param {BermoodaConfig} config
-   * @param {{ fetch?: typeof fetch }} [options]
+   * @param {{ fetch?: typeof fetch, timeoutMs?: number, longTimeoutMs?: number }} [options]
    */
   constructor(config, options = {}) {
     this.baseUrl = config.baseUrl.replace(/\/$/, '');
     this.apiKey = config.apiKey;
     this.fetchFn = options.fetch ?? globalThis.fetch.bind(globalThis);
+    this.timeoutMs = options.timeoutMs ?? REQUEST_TIMEOUT_MS;
+    this.longTimeoutMs = options.longTimeoutMs ?? LONG_REQUEST_TIMEOUT_MS;
   }
 
   /**
    * @param {string} path Absolute path under the shop origin, e.g. `/api/admin/v1/products`
-   * @param {{ method?: string, query?: Record<string, string|number|boolean|undefined|null>, body?: unknown, headers?: Record<string, string> }} [opts]
+   * @param {{ method?: string, query?: Record<string, string|number|boolean|undefined|null>, body?: unknown, headers?: Record<string, string>, timeoutMs?: number }} [opts]
    */
   async request(path, opts = {}) {
     const method = opts.method ?? 'GET';
@@ -59,8 +65,31 @@ export class AdminClient {
       init.body = JSON.stringify(opts.body);
     }
 
-    const res = await this.fetchFn(url, init);
-    const text = await res.text();
+    return this.send(url, init, opts.timeoutMs ?? this.timeoutMs);
+  }
+
+  /**
+   * Fetch, read and parse a response. Throws `AdminApiError` for error
+   * statuses, and an `Error` that names the call when there is no answer.
+   *
+   * @param {URL} url
+   * @param {RequestInit} init
+   * @param {number} timeoutMs Covers the whole call, reading the body included
+   */
+  async send(url, init, timeoutMs) {
+    const call = `Admin API ${init.method} ${url.pathname}`;
+    let res;
+    let text;
+    try {
+      res = await this.fetchFn(url, {
+        ...init,
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      text = await res.text();
+    } catch (err) {
+      throw this.connectionError(call, init.method, timeoutMs, err);
+    }
+
     let data = null;
     if (text) {
       try {
@@ -77,11 +106,34 @@ export class AdminClient {
           'error' in data &&
           typeof data.error === 'string' &&
           data.error) ||
-        `Admin API ${method} ${url.pathname} failed (${res.status})`;
+        `${call} failed (${res.status})`;
       throw new AdminApiError(res.status, message, data);
     }
 
     return data;
+  }
+
+  /**
+   * @param {string} call
+   * @param {string | undefined} method
+   * @param {number} timeoutMs
+   * @param {any} err
+   */
+  connectionError(call, method, timeoutMs, err) {
+    const reason =
+      err?.name === 'TimeoutError'
+        ? `no answer within ${timeoutMs / 1000} s`
+        : // `fetch` hides the reason ("fetch failed") in `cause`.
+          String(err?.cause?.code ?? err?.cause?.message ?? err?.message ?? err)
+            // Header errors quote the value they refuse.
+            .replaceAll(this.apiKey, '[redacted]');
+    const hint =
+      method === 'GET'
+        ? ''
+        : '. The change may still have been made: check before retrying';
+    return new Error(`${call} at ${this.baseUrl} failed: ${reason}${hint}`, {
+      cause: err,
+    });
   }
 
   // --- Auth / connection -------------------------------------------------
@@ -249,6 +301,7 @@ export class AdminClient {
     return this.request('/api/admin/v1/imports', {
       method: 'POST',
       body,
+      timeoutMs: this.longTimeoutMs,
     });
   }
 
@@ -351,37 +404,18 @@ export class AdminClient {
     const formData = new FormData();
     formData.append('file', new Blob([bytes], { type: mimeType }), filename);
 
-    const res = await this.fetchFn(url, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${this.apiKey}`,
-        Accept: 'application/json',
+    return this.send(
+      url,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${this.apiKey}`,
+          Accept: 'application/json',
+        },
+        body: formData,
       },
-      body: formData,
-    });
-
-    const text = await res.text();
-    let data = null;
-    if (text) {
-      try {
-        data = JSON.parse(text);
-      } catch {
-        data = text;
-      }
-    }
-
-    if (!res.ok) {
-      const message =
-        (data &&
-          typeof data === 'object' &&
-          'error' in data &&
-          typeof data.error === 'string' &&
-          data.error) ||
-        `Admin API POST ${url.pathname} failed (${res.status})`;
-      throw new AdminApiError(res.status, message, data);
-    }
-
-    return data;
+      this.longTimeoutMs
+    );
   }
 
   // --- Inventory -------------------------------------------------------

@@ -31,6 +31,13 @@ export function loadConfig(env = process.env) {
   if (!apiKey.startsWith('berm_')) {
     throw new Error('BERMOODA_API_KEY must start with berm_');
   }
+  // `fetch` refuses other characters in a header, with an error that quotes
+  // the key.
+  if (!/^[\x21-\x7e]+$/.test(apiKey)) {
+    throw new Error(
+      'BERMOODA_API_KEY must be printable ASCII without spaces (check for a copy mistake)'
+    );
+  }
 
   let baseUrl;
   try {
@@ -40,8 +47,10 @@ export function loadConfig(env = process.env) {
     }
     baseUrl = parsed.origin;
   } catch {
+    // The value stays out of the message: it can hold a password, or the API
+    // key when the two were swapped.
     throw new Error(
-      `BERMOODA_URL must be an absolute http(s) URL, got: ${rawUrl}`
+      'BERMOODA_URL must be an absolute http(s) URL, e.g. http://localhost:3000'
     );
   }
 

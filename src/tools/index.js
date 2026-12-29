@@ -1,5 +1,11 @@
 import { z } from 'zod';
 
+import {
+  CREATES,
+  DESTRUCTIVE,
+  OVERWRITES,
+  READ_ONLY,
+} from '../lib/annotations.js';
 import { requireConfirm, runTool } from '../lib/result.js';
 
 export { registerInventoryTools } from './inventory.js';
@@ -19,6 +25,7 @@ export function registerAuthTools(server, client) {
     'ping',
     {
       title: 'Ping shop',
+      annotations: READ_ONLY,
       description:
         'Verify BERMOODA_URL + BERMOODA_API_KEY by fetching admin settings. Use first to confirm auth.',
       inputSchema: {},
@@ -30,6 +37,7 @@ export function registerAuthTools(server, client) {
     'get_setup_status',
     {
       title: 'Get setup status',
+      annotations: READ_ONLY,
       description:
         'Public bootstrap status (admin exists, API key exists). Does not require a valid key on the shop, but still uses configured credentials for consistency.',
       inputSchema: {},
@@ -47,6 +55,7 @@ export function registerSettingsTools(server, client) {
     'get_settings',
     {
       title: 'Get settings',
+      annotations: READ_ONLY,
       description:
         'Return the full shop settings snapshot (general, currencies, locales, tax, shipping, SEO, address validation).',
       inputSchema: {},
@@ -58,6 +67,7 @@ export function registerSettingsTools(server, client) {
     'update_settings',
     {
       title: 'Update settings',
+      annotations: OVERWRITES,
       description:
         'PATCH one settings section per call. Pass exactly one of: general, currencies, locales, tax, shipping, seo, addressValidation.',
       inputSchema: {
@@ -112,6 +122,7 @@ export function registerProductTools(server, client) {
     'list_products',
     {
       title: 'List products',
+      annotations: READ_ONLY,
       description: 'List products (includes unpublished). Paginated.',
       inputSchema: {
         page: z.number().int().positive().optional(),
@@ -129,6 +140,7 @@ export function registerProductTools(server, client) {
     'get_product',
     {
       title: 'Get product',
+      annotations: READ_ONLY,
       description: 'Get a product by id.',
       inputSchema: {
         id: z.string().describe('Product id'),
@@ -144,6 +156,7 @@ export function registerProductTools(server, client) {
     'upsert_product',
     {
       title: 'Upsert product',
+      annotations: DESTRUCTIVE,
       description:
         "Create a product (omit id) or update an existing one (pass id). Body fields match Admin API create/PATCH (e.g. title, slug, locale, description, published). Creating requires title and locale (the title is stored as that locale's translation). Prices belong on variants, not the product.",
       inputSchema: {
@@ -167,6 +180,7 @@ export function registerProductTools(server, client) {
     'delete_product',
     {
       title: 'Delete product',
+      annotations: DESTRUCTIVE,
       description: 'Permanently delete a product. Requires confirm=true.',
       inputSchema: {
         id: z.string(),
@@ -190,6 +204,7 @@ export function registerCategoryTools(server, client) {
     'list_categories',
     {
       title: 'List categories',
+      annotations: READ_ONLY,
       description: 'List the category tree.',
       inputSchema: {
         locale: z.string().optional(),
@@ -202,6 +217,7 @@ export function registerCategoryTools(server, client) {
     'get_category',
     {
       title: 'Get category',
+      annotations: READ_ONLY,
       description:
         'Get a category by id (with children/products when available).',
       inputSchema: {
@@ -216,6 +232,7 @@ export function registerCategoryTools(server, client) {
     'create_category',
     {
       title: 'Create category',
+      annotations: CREATES,
       description:
         'Create a category. title (or name), optional slug/parentId/position/locale.',
       inputSchema: {
@@ -234,6 +251,7 @@ export function registerCategoryTools(server, client) {
     'update_category',
     {
       title: 'Update category',
+      annotations: OVERWRITES,
       description: 'Update title/slug/parent/position for a category.',
       inputSchema: {
         id: z.string(),
@@ -252,6 +270,7 @@ export function registerCategoryTools(server, client) {
     'delete_category',
     {
       title: 'Delete category',
+      annotations: DESTRUCTIVE,
       description:
         'Recursively delete a category and descendants. Requires confirm=true.',
       inputSchema: {
@@ -285,6 +304,7 @@ export function registerOrderTools(server, client) {
     'list_orders',
     {
       title: 'List orders',
+      annotations: READ_ONLY,
       description: 'List orders with optional status/customer filters.',
       inputSchema: {
         page: z.number().int().positive().optional(),
@@ -300,6 +320,7 @@ export function registerOrderTools(server, client) {
     'get_order',
     {
       title: 'Get order',
+      annotations: READ_ONLY,
       description: 'Get an order with lines, shipments, and refunds.',
       inputSchema: {
         id: z.string(),
@@ -312,6 +333,7 @@ export function registerOrderTools(server, client) {
     'update_order_status',
     {
       title: 'Update order status',
+      annotations: DESTRUCTIVE,
       description:
         'Set order status. cancelled and refunded require confirm=true.',
       inputSchema: {
@@ -339,6 +361,7 @@ export function registerImportTools(server, client) {
     'import_products_csv',
     {
       title: 'Import products CSV',
+      annotations: DESTRUCTIVE,
       description:
         'Import catalog data from CSV via Admin API. type is usually "products" (also "customers"). Pass dryRun=true to validate without calling the API (syntax check only — shop still owns real dry-run if added later).',
       inputSchema: {

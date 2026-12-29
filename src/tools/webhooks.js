@@ -1,5 +1,11 @@
 import { z } from 'zod';
 
+import {
+  CREATES,
+  DESTRUCTIVE,
+  OVERWRITES,
+  READ_ONLY,
+} from '../lib/annotations.js';
 import { requireConfirm, runTool } from '../lib/result.js';
 
 /**
@@ -11,6 +17,7 @@ export function registerWebhookTools(server, client) {
     'list_webhook_subscriptions',
     {
       title: 'List webhook subscriptions',
+      annotations: READ_ONLY,
       description:
         'List webhook subscriptions with pagination. Response includes supportedEvents.',
       inputSchema: {
@@ -25,6 +32,7 @@ export function registerWebhookTools(server, client) {
     'get_webhook_subscription',
     {
       title: 'Get webhook subscription',
+      annotations: READ_ONLY,
       description:
         'Get a webhook subscription by id with recent delivery history.',
       inputSchema: {
@@ -38,6 +46,7 @@ export function registerWebhookTools(server, client) {
     'create_webhook_subscription',
     {
       title: 'Create webhook subscription',
+      annotations: { ...CREATES, openWorldHint: true },
       description:
         'Create a webhook subscription (url, events and secret; optional label).',
       inputSchema: {
@@ -59,6 +68,7 @@ export function registerWebhookTools(server, client) {
     'update_webhook_subscription',
     {
       title: 'Update webhook subscription',
+      annotations: { ...OVERWRITES, openWorldHint: true },
       description:
         'Update subscription active state, label, url, events, or secret.',
       inputSchema: {
@@ -78,6 +88,7 @@ export function registerWebhookTools(server, client) {
     'delete_webhook_subscription',
     {
       title: 'Delete webhook subscription',
+      annotations: DESTRUCTIVE,
       description:
         'Permanently delete a webhook subscription and its deliveries. Requires confirm=true.',
       inputSchema: {
